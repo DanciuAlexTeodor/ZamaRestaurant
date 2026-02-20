@@ -1,34 +1,179 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* Zama Restaurant Custom Styles */
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+/* Remove default margin and padding */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+/* Custom animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.App-link {
-    color: #61dafb;
+@keyframes kenBurns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+@keyframes slideIndicator {
+  from {
+    width: 8px;
+  }
+  to {
+    width: 32px;
+  }
+}
+
+/* Animation classes */
+.animate-fade-in-up {
+  animation: fadeInUp 1s ease-out forwards;
+}
+
+.animate-ken-burns {
+  animation: kenBurns 6s ease-out forwards;
+}
+
+/* Glassmorphism effect */
+.glass {
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Gold text color */
+.text-gold {
+  color: #c9ab81;
+}
+
+/* Gold background */
+.bg-gold {
+  background-color: #c9ab81;
+}
+
+/* Soft black background */
+.bg-soft-black {
+  background-color: #0a0a0a;
+}
+
+/* Rich black background */
+.bg-rich-black {
+  background-color: #050505;
+}
+
+/* Gradient overlays */
+.hero-gradient {
+  background: linear-gradient(
+    to top,
+    #0a0a0a 0%,
+    rgba(10, 10, 10, 0.6) 50%,
+    transparent 100%
+  );
+}
+
+.hero-gradient-horizontal {
+  background: linear-gradient(
+    to right,
+    rgba(10, 10, 10, 0.6) 0%,
+    transparent 30%,
+    transparent 70%,
+    rgba(10, 10, 10, 0.6) 100%
+  );
+}
+
+/* Custom button styles */
+.btn-gold {
+  background-color: transparent;
+  border: 1px solid #c9ab81;
+  color: #c9ab81;
+  padding: 12px 32px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 0.875rem;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-gold:hover {
+  background-color: #c9ab81;
+  color: #0a0a0a;
+}
+
+/* Nav link underline effect */
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: #c9ab81;
+  transition: width 0.3s ease;
+}
+
+.nav-link-underline:hover::after {
+  width: 100%;
+}
+
+/* Decorative line */
+.decorative-line {
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    #c9ab81,
+    transparent
+  );
+}
+
+/* Image loading placeholder */
+.image-placeholder {
+  background: linear-gradient(
+    110deg,
+    #1a1a1a 8%,
+    #262626 18%,
+    #1a1a1a 33%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+/* Focus styles for accessibility */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #c9ab81;
+  outline-offset: 2px;
+}
+
+/* Selection color */
+::selection {
+  background-color: #c9ab81;
+  color: #0a0a0a;
 }
