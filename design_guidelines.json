@@ -1,0 +1,172 @@
+{
+  "design_system": {
+    "typography": {
+      "font_family": {
+        "heading": "Playfair Display, serif",
+        "body": "Lato, sans-serif",
+        "accent": "Cormorant Garamond, serif"
+      },
+      "scale": {
+        "h1": "text-5xl md:text-7xl font-bold tracking-tight",
+        "h2": "text-4xl md:text-5xl font-semibold tracking-tight",
+        "h3": "text-2xl md:text-3xl font-medium",
+        "body_large": "text-lg md:text-xl leading-relaxed",
+        "body_default": "text-base leading-relaxed",
+        "caption": "text-sm tracking-widest uppercase"
+      }
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "gold": "#c9ab81",
+          "gold_hover": "#b0956e",
+          "gold_light": "#e0c8a0"
+        },
+        "neutral": {
+          "soft_black": "#0a0a0a",
+          "rich_black": "#050505",
+          "charcoal": "#1a1a1a",
+          "white": "#ffffff",
+          "off_white": "#e5e5e5",
+          "glass_border": "rgba(255, 255, 255, 0.1)"
+        },
+        "semantic": {
+          "background": "#0a0a0a",
+          "foreground": "#e5e5e5",
+          "muted": "#a3a3a3",
+          "border": "#262626"
+        }
+      },
+      "usage": {
+        "background": "bg-[#0a0a0a]",
+        "text_primary": "text-[#ffffff]",
+        "text_secondary": "text-[#e5e5e5]",
+        "accent": "text-[#c9ab81]",
+        "border_subtle": "border-white/10",
+        "border_accent": "border-[#c9ab81]"
+      }
+    },
+    "visual_enhancers": {
+      "glassmorphism": {
+        "nav": "bg-black/30 backdrop-blur-md border-b border-white/10",
+        "card": "bg-white/5 backdrop-blur-sm border border-white/10 shadow-2xl"
+      },
+      "gradients": {
+        "hero_overlay": "bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent",
+        "gold_glow": "bg-gradient-to-r from-[#c9ab81]/0 via-[#c9ab81]/20 to-[#c9ab81]/0"
+      },
+      "shadows": {
+        "glow": "0 0 20px -5px rgba(201, 171, 129, 0.3)",
+        "deep": "0 25px 50px -12px rgba(0, 0, 0, 0.5)"
+      },
+      "borders": {
+        "gold_thin": "border border-[#c9ab81]/30",
+        "glass_edge": "border border-white/10"
+      }
+    },
+    "layout": {
+      "spacing": {
+        "section_padding": "py-24 md:py-32",
+        "container_padding": "px-6 md:px-12 lg:px-24",
+        "element_gap": "gap-8"
+      },
+      "grid": {
+        "bento_hero": "grid grid-cols-1 md:grid-cols-12 gap-4",
+        "editorial": "max-w-4xl mx-auto text-center"
+      }
+    },
+    "animation": {
+      "transitions": {
+        "default": "transition-all duration-500 ease-out",
+        "slow": "transition-all duration-1000 ease-in-out"
+      },
+      "keyframes": {
+        "fade_in_up": "animate-in fade-in slide-in-from-bottom-8 duration-700",
+        "ken_burns": "scale-100 hover:scale-110 transition-transform duration-[10000ms] ease-linear"
+      }
+    }
+  },
+  "components": {
+    "Navbar": {
+      "path": "src/components/layout/Navbar.jsx",
+      "specs": {
+        "position": "fixed top-0 left-0 right-0 z-50",
+        "style": "glassmorphism.nav",
+        "logo_placement": "left",
+        "logo_url": "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png",
+        "links": ["Home", "Meniu", "Contact", "Recenzii"],
+        "link_style": "text-sm uppercase tracking-widest hover:text-[#c9ab81] transition-colors duration-300"
+      }
+    },
+    "HeroSlideshow": {
+      "path": "src/components/home/HeroSlideshow.jsx",
+      "specs": {
+        "height": "h-screen",
+        "images": [
+          "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/x0gry6yt_zama_2_49.jpg.jpeg",
+          "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/olbquorw_Zama03.jpg.jpeg",
+          "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/dontn35t_Zama13.jpg.jpeg"
+        ],
+        "interval": 3000,
+        "overlay": "hero_overlay",
+        "animation": "Crossfade with slow zoom (Ken Burns effect)"
+      }
+    },
+    "AboutSection": {
+      "path": "src/components/home/AboutSection.jsx",
+      "specs": {
+        "bg": "bg-[#0a0a0a]",
+        "text_content": "La Zama Restaurant din Cluj-Napoca bucătăria tradițională transilvăneană este adusă în secolul XXI. O combinație irezistibilă de vechi și nou, de culoare, savoare și multe bunătățuri. Zama e locul în care Transilvania are gust.",
+        "typography": "Playfair Display for main text, large size (text-2xl md:text-4xl), centered, gold accent lines",
+        "style": "Editorial layout, high elegance, generous whitespace"
+      }
+    },
+    "Footer": {
+      "path": "src/components/layout/Footer.jsx",
+      "specs": {
+        "bg": "bg-[#050505]",
+        "logo_url": "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png",
+        "style": "Minimalist, centered logo, social links, copyright"
+      }
+    }
+  },
+  "assets": {
+    "logo_gold_bg": "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/p9b0h34x_cropped-Icon-App-1-270x270.png",
+    "logo_black_bg": "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png",
+    "slideshow_1": "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/x0gry6yt_zama_2_49.jpg.jpeg",
+    "slideshow_2": "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/olbquorw_Zama03.jpg.jpeg",
+    "slideshow_3": "https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/dontn35t_Zama13.jpg.jpeg"
+  },
+  "instructions_to_main_agent": [
+    "1. SETUP: Install 'framer-motion' and 'lucide-react' immediately.",
+    "2. FONTS: Import 'Playfair Display' and 'Lato' from Google Fonts in index.css.",
+    "3. THEME: Enforce Dark Mode. The site should feel like a dimly lit, expensive restaurant.",
+    "4. HERO: Implement the slideshow with a 3-second auto-rotation. Use AnimatePresence for smooth crossfades. Ensure the text is readable over the images using the gradient overlay.",
+    "5. NAV: The Navbar must be fixed. Use the 'logo_black_bg' for the navbar. It should have a glassmorphism effect.",
+    "6. TEXT: The description text is the centerpiece of the About section. Treat it like poetry—center aligned, large font, gold accents.",
+    "7. COMPONENTS: Use Shadcn UI for any interactive elements (buttons, dialogs) but style them to match the Gold/Black theme (override default radius to be sharp or slightly rounded, not pill).",
+    "8. IMAGES: Use ONLY the provided asset URLs. Do not use placeholders.",
+    "9. ACCESSIBILITY: Ensure the Gold text on Black background meets contrast ratios (it does, but check font weights).",
+    "10. MOBILE: Ensure the slideshow and text stack elegantly on mobile."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy",
+    "Use glass-morphism effects with backdrop filters (12-24px blur)",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file. This disrupts the human natural reading flow of text",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯📚🎭🎬🎪🎉🎊🎁🎀🎂🍰🎈🎨🎰💰💵💳🏦💎🪙💸🤑📊📈📉💹🔢🏆🥇 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN",
+    "Prioritize using pre-existing components from src/components/ui when applicable",
+    "Create new components that match the style and conventions of existing components when needed",
+    "Examine existing components to understand the project's component patterns before creating new ones",
+    "Components MUST use named exports (export const ComponentName = ...)",
+    "Pages MUST use default exports (export default function PageName() {...})",
+    "Use sonner for toasts. Sonner component are located in /app/src/components/ui/sonner.tsx"
+  ]
+}
