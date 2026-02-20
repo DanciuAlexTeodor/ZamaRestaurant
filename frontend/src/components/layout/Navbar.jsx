@@ -49,13 +49,13 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-12">
+          <div className="hidden md:flex items-center gap-10 lg:gap-14">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
                 data-testid={`nav-link-${link.name.toLowerCase()}`}
-                className={`text-sm uppercase tracking-[0.2em] font-light relative group ${
+                className={`text-sm uppercase tracking-[0.2em] font-light relative group whitespace-nowrap ${
                   location.pathname === link.path
                     ? 'text-[#c9ab81]'
                     : 'text-white hover:text-[#c9ab81]'
