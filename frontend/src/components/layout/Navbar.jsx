@@ -38,7 +38,7 @@ export const Navbar = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="flex items-center justify-between h-20 md:h-24">
+        <div className="flex items-center justify-between h-24 md:h-28">
           {/* Logo */}
           <Link to="/" data-testid="navbar-logo" className="flex-shrink-0 ml-4 md:ml-8">
             <img
