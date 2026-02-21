@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { ChevronUp } from 'lucide-react';
 
 // Category images
 const categoryImages = {
@@ -195,46 +196,50 @@ const menuData = {
 
 const categories = Object.keys(menuData);
 
-// Category Navigation Component
-const CategoryNav = ({ activeCategory, onCategoryClick }) => {
+// Category Card Component
+const CategoryCard = ({ categoryKey, data, onClick, index }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-50px' });
+
   return (
-    <div className="sticky top-20 md:top-24 z-40 bg-[#0a0a0a]/95 backdrop-blur-md py-6 border-b border-white/5">
-      <div className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="flex overflow-x-auto gap-4 md:gap-6 pb-2 scrollbar-hide">
-          {categories.map((categoryKey) => (
-            <button
-              key={categoryKey}
-              onClick={() => onCategoryClick(categoryKey)}
-              data-testid={`category-btn-${categoryKey}`}
-              className={`flex flex-col items-center flex-shrink-0 group transition-all duration-300`}
-            >
-              <div 
-                className={`w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-2 transition-all duration-300 ${
-                  activeCategory === categoryKey 
-                    ? 'border-[#c9ab81] scale-110' 
-                    : 'border-white/20 group-hover:border-[#c9ab81]/50'
-                }`}
-              >
-                <img
-                  src={categoryImages[categoryKey]}
-                  alt={menuData[categoryKey].name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-              </div>
-              <span 
-                className={`mt-2 text-xs md:text-sm font-light tracking-wide transition-colors duration-300 whitespace-nowrap ${
-                  activeCategory === categoryKey 
-                    ? 'text-[#c9ab81]' 
-                    : 'text-white/60 group-hover:text-white'
-                }`}
-              >
-                {menuData[categoryKey].name}
-              </span>
-            </button>
-          ))}
+    <motion.button
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      onClick={onClick}
+      data-testid={`category-card-${categoryKey}`}
+      className="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer"
+    >
+      {/* Background Image */}
+      <div className="absolute inset-0">
+        <img
+          src={categoryImages[categoryKey]}
+          alt={data.name}
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+        />
+      </div>
+      
+      {/* Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent transition-all duration-300 group-hover:from-black/90" />
+      
+      {/* Content */}
+      <div className="absolute inset-0 flex flex-col justify-end p-6">
+        <h3 className="font-['Playfair_Display'] text-xl md:text-2xl text-white font-semibold mb-1 group-hover:text-[#c9ab81] transition-colors duration-300">
+          {data.name}
+        </h3>
+        <p className="text-white/60 text-sm">
+          {data.items.length} preparate
+        </p>
+        
+        {/* Hover Arrow */}
+        <div className="absolute bottom-6 right-6 w-10 h-10 rounded-full border border-[#c9ab81]/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
+          <svg className="w-4 h-4 text-[#c9ab81]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+          </svg>
         </div>
       </div>
-    </div>
+    </motion.button>
   );
 };
 
@@ -250,12 +255,12 @@ const MenuItemCard = ({ item, index, categoryKey }) => {
       ref={ref}
       initial={{ opacity: 0, y: 30 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
+      transition={{ duration: 0.6, delay: index * 0.05 }}
       data-testid={`menu-item-${index}`}
       className="group flex flex-col md:flex-row gap-6 md:gap-8 py-8 border-b border-white/5 last:border-b-0"
     >
       {/* Image */}
-      <div className="w-full md:w-48 h-48 md:h-36 flex-shrink-0 overflow-hidden rounded-lg">
+      <div className="w-full md:w-44 h-44 md:h-32 flex-shrink-0 overflow-hidden rounded-xl">
         <img
           src={imageUrl}
           alt={item.name}
@@ -297,15 +302,15 @@ const MenuSection = ({ categoryKey, data }) => {
       ref={ref}
       id={categoryKey}
       data-testid={`section-${categoryKey}`}
-      className="py-16 md:py-24"
+      className="py-16 md:py-20"
     >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.6 }}
-        className="mb-12"
+        className="mb-10"
       >
-        <div className="flex items-center gap-4 mb-4">
+        <div className="flex items-center gap-4 mb-2">
           <div className="w-12 h-[1px] bg-[#c9ab81]/50" />
           <h2 className="font-['Playfair_Display'] text-3xl md:text-4xl text-white font-semibold">
             {data.name}
@@ -331,14 +336,42 @@ const MenuSection = ({ categoryKey, data }) => {
   );
 };
 
+// Scroll to Top Button
+const ScrollToTopButton = ({ show }) => {
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
+
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.8, y: 20 }}
+          transition={{ duration: 0.3 }}
+          onClick={scrollToTop}
+          data-testid="scroll-to-top-btn"
+          className="fixed bottom-8 right-8 z-50 flex items-center gap-2 px-5 py-3 bg-[#c9ab81] text-[#0a0a0a] rounded-full font-medium text-sm uppercase tracking-wider hover:bg-[#b0956e] transition-colors duration-300 shadow-lg shadow-black/30"
+        >
+          <ChevronUp size={18} />
+          <span className="hidden sm:inline">Categorii</span>
+        </motion.button>
+      )}
+    </AnimatePresence>
+  );
+};
+
 export default function Meniu() {
-  const [activeCategory, setActiveCategory] = useState('zamuri');
+  const [showScrollButton, setShowScrollButton] = useState(false);
 
   const handleCategoryClick = (categoryKey) => {
-    setActiveCategory(categoryKey);
     const element = document.getElementById(categoryKey);
     if (element) {
-      const offset = 180;
+      const offset = 100;
       const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
       window.scrollTo({
         top: elementPosition - offset,
@@ -347,24 +380,10 @@ export default function Meniu() {
     }
   };
 
-  // Update active category on scroll
+  // Show/hide scroll button based on scroll position
   useEffect(() => {
     const handleScroll = () => {
-      const sections = categories.map(key => ({
-        key,
-        element: document.getElementById(key)
-      }));
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section.element) {
-          const rect = section.element.getBoundingClientRect();
-          if (rect.top <= 200) {
-            setActiveCategory(section.key);
-            break;
-          }
-        }
-      }
+      setShowScrollButton(window.scrollY > 600);
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -374,7 +393,7 @@ export default function Meniu() {
   return (
     <main data-testid="meniu-page" className="min-h-screen bg-[#0a0a0a]">
       {/* Hero Section */}
-      <div className="relative h-[40vh] md:h-[50vh] overflow-hidden">
+      <div className="relative h-[35vh] md:h-[40vh] overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -393,7 +412,7 @@ export default function Meniu() {
             <span className="text-[#c9ab81] text-sm uppercase tracking-[0.3em] mb-4 block">
               Descoperă
             </span>
-            <h1 className="font-['Playfair_Display'] text-4xl md:text-6xl lg:text-7xl text-white font-bold mb-4">
+            <h1 className="font-['Playfair_Display'] text-4xl md:text-5xl lg:text-6xl text-white font-bold mb-4">
               Meniul Nostru
             </h1>
             <div className="w-24 h-[2px] bg-[#c9ab81] mx-auto" />
@@ -401,11 +420,41 @@ export default function Meniu() {
         </div>
       </div>
 
-      {/* Category Navigation */}
-      <CategoryNav 
-        activeCategory={activeCategory} 
-        onCategoryClick={handleCategoryClick} 
-      />
+      {/* Categories Grid */}
+      <div className="max-w-6xl mx-auto px-6 md:px-8 py-16">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-12"
+        >
+          <h2 className="font-['Playfair_Display'] text-2xl md:text-3xl text-white font-medium mb-2">
+            Alege Categoria
+          </h2>
+          <p className="text-white/50 text-sm">Click pe categorie pentru a vedea preparatele</p>
+        </motion.div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+          {categories.map((categoryKey, index) => (
+            <CategoryCard
+              key={categoryKey}
+              categoryKey={categoryKey}
+              data={menuData[categoryKey]}
+              onClick={() => handleCategoryClick(categoryKey)}
+              index={index}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="flex justify-center py-8">
+        <div className="flex items-center gap-4">
+          <div className="w-24 h-[1px] bg-[#c9ab81]/20" />
+          <div className="w-2 h-2 bg-[#c9ab81]/40 rotate-45" />
+          <div className="w-24 h-[1px] bg-[#c9ab81]/20" />
+        </div>
+      </div>
 
       {/* Menu Sections */}
       <div className="max-w-5xl mx-auto px-6 md:px-8">
@@ -430,6 +479,9 @@ export default function Meniu() {
           <div className="w-16 h-[1px] bg-[#c9ab81]/30" />
         </div>
       </div>
+
+      {/* Scroll to Top Button */}
+      <ScrollToTopButton show={showScrollButton} />
     </main>
   );
 }
