@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useRef, useCallback, memo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronUp } from 'lucide-react';
 
 // Category images
@@ -62,7 +62,7 @@ const foodImages = {
   ],
 };
 
-// Menu data
+// Menu data - loaded lazily
 const menuData = {
   zamuri: {
     name: 'Zămuri',
@@ -196,27 +196,23 @@ const menuData = {
 
 const categories = Object.keys(menuData);
 
-// Category Card Component - Compact for 3x3 grid
-const CategoryCard = ({ categoryKey, data, onClick }) => {
+// Memoized Category Card for Grid
+const CategoryCard = memo(({ categoryKey, data, onClick }) => {
   return (
     <button
       onClick={onClick}
       data-testid={`category-card-${categoryKey}`}
       className="group relative overflow-hidden rounded-lg sm:rounded-xl cursor-pointer w-full h-full"
     >
-      {/* Background Image */}
       <div className="absolute inset-0">
         <img
           src={categoryImages[categoryKey]}
           alt={data.name}
+          loading="lazy"
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
       </div>
-      
-      {/* Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20 transition-all duration-300 group-hover:from-black/90" />
-      
-      {/* Content */}
       <div className="absolute inset-0 flex flex-col justify-end p-2 sm:p-3 md:p-4">
         <h3 className="font-['Playfair_Display'] text-xs sm:text-sm md:text-base lg:text-lg text-white font-semibold leading-tight group-hover:text-[#c9ab81] transition-colors duration-300">
           {data.name}
@@ -227,48 +223,91 @@ const CategoryCard = ({ categoryKey, data, onClick }) => {
       </div>
     </button>
   );
-};
+});
 
-// Menu Item Card Component
-const MenuItemCard = ({ item, index, categoryKey }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
+// Sticky Navigation Bar (appears after category selection)
+const StickyNavBar = memo(({ activeCategory, onCategoryChange, visible }) => {
+  const scrollContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollContainerRef.current && activeCategory) {
+      const activeButton = scrollContainerRef.current.querySelector(`[data-category="${activeCategory}"]`);
+      if (activeButton) {
+        activeButton.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+  }, [activeCategory]);
+
+  if (!visible) return null;
+
+  return (
+    <motion.div
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      exit={{ y: -100, opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#c9ab81]/20"
+    >
+      <div className="max-w-7xl mx-auto px-4">
+        <div 
+          ref={scrollContainerRef}
+          className="flex items-center gap-1 sm:gap-2 overflow-x-auto py-3 scrollbar-hide"
+        >
+          {categories.map((key) => (
+            <button
+              key={key}
+              data-category={key}
+              onClick={() => onCategoryChange(key)}
+              data-testid={`sticky-nav-${key}`}
+              className={`flex-shrink-0 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 whitespace-nowrap ${
+                activeCategory === key
+                  ? 'bg-[#c9ab81] text-[#0a0a0a]'
+                  : 'bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/10'
+              }`}
+            >
+              {menuData[key].name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+});
+
+// Memoized Menu Item Card with lazy loading
+const MenuItemCard = memo(({ item, index, categoryKey }) => {
   const images = foodImages[categoryKey] || foodImages.mancari;
   const imageUrl = images[index % images.length];
 
   return (
     <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.05 }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.05 }}
       data-testid={`menu-item-${index}`}
-      className="group flex flex-col md:flex-row gap-6 md:gap-8 py-8 border-b border-white/5 last:border-b-0"
+      className="group flex flex-col md:flex-row gap-4 md:gap-6 py-6 border-b border-white/5 last:border-b-0"
     >
-      {/* Image */}
-      <div className="w-full md:w-44 h-44 md:h-32 flex-shrink-0 overflow-hidden rounded-xl">
+      <div className="w-full md:w-40 h-40 md:h-28 flex-shrink-0 overflow-hidden rounded-xl bg-white/5">
         <img
           src={imageUrl}
           alt={item.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
       </div>
-
-      {/* Content */}
       <div className="flex-1 flex flex-col justify-center">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4">
           <div className="flex-1">
-            <h3 className="font-['Playfair_Display'] text-lg md:text-xl text-white font-medium mb-2 group-hover:text-[#c9ab81] transition-colors duration-300">
+            <h3 className="font-['Playfair_Display'] text-base md:text-lg text-white font-medium mb-1 group-hover:text-[#c9ab81] transition-colors duration-300">
               {item.name}
             </h3>
-            <p className="text-white/50 text-sm md:text-base font-light leading-relaxed">
+            <p className="text-white/50 text-sm font-light leading-relaxed">
               {item.description}
             </p>
           </div>
-          
-          <div className="flex items-center gap-4 md:flex-col md:items-end md:gap-1 mt-3 md:mt-0">
-            <span className="text-white/40 text-sm">{item.weight}</span>
-            <span className="font-['Playfair_Display'] text-xl md:text-2xl text-[#c9ab81] font-semibold">
+          <div className="flex items-center gap-4 md:flex-col md:items-end md:gap-0 mt-2 md:mt-0">
+            <span className="text-white/40 text-xs">{item.weight}</span>
+            <span className="font-['Playfair_Display'] text-xl text-[#c9ab81] font-semibold">
               {item.price}
             </span>
           </div>
@@ -276,217 +315,214 @@ const MenuItemCard = ({ item, index, categoryKey }) => {
       </div>
     </motion.div>
   );
-};
+});
 
-// Menu Section Component
-const MenuSection = ({ categoryKey, data }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
+// Products Section - Only renders selected category
+const ProductsSection = memo(({ categoryKey, onBackToGrid }) => {
+  const data = menuData[categoryKey];
+  const productsRef = useRef(null);
 
-  return (
-    <section
-      ref={ref}
-      id={categoryKey}
-      data-testid={`section-${categoryKey}`}
-      className="py-16 md:py-20 scroll-mt-24"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6 }}
-        className="mb-10"
-      >
-        <div className="flex items-center gap-4 mb-2">
-          <div className="w-12 h-[1px] bg-[#c9ab81]/50" />
-          <h2 className="font-['Playfair_Display'] text-3xl md:text-4xl text-white font-semibold">
-            {data.name}
-          </h2>
-          <div className="flex-1 h-[1px] bg-[#c9ab81]/20" />
-        </div>
-        <p className="text-white/40 text-sm uppercase tracking-[0.2em] ml-16">
-          {data.items.length} preparate
-        </p>
-      </motion.div>
-
-      <div className="space-y-2">
-        {data.items.map((item, index) => (
-          <MenuItemCard
-            key={index}
-            item={item}
-            index={index}
-            categoryKey={categoryKey}
-          />
-        ))}
-      </div>
-    </section>
-  );
-};
-
-// Scroll to Top Button
-const ScrollToTopButton = ({ show }) => {
-  const scrollToCategories = () => {
-    const categoriesSection = document.getElementById('categories-section');
-    if (categoriesSection) {
-      categoriesSection.scrollIntoView({ behavior: 'smooth' });
+  useEffect(() => {
+    if (productsRef.current) {
+      productsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
+  }, [categoryKey]);
 
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.button
-          initial={{ opacity: 0, scale: 0.8, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.8, y: 20 }}
-          transition={{ duration: 0.3 }}
-          onClick={scrollToCategories}
-          data-testid="scroll-to-top-btn"
-          className="fixed bottom-8 right-8 z-50 flex items-center gap-2 px-5 py-3 bg-[#c9ab81] text-[#0a0a0a] rounded-full font-medium text-sm uppercase tracking-wider hover:bg-[#b0956e] transition-colors duration-300 shadow-lg shadow-black/30"
-        >
-          <ChevronUp size={18} />
-          <span className="hidden sm:inline">Categorii</span>
-        </motion.button>
-      )}
-    </AnimatePresence>
+    <div ref={productsRef} className="pt-20 pb-16 scroll-mt-16">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        {/* Category Header */}
+        <div className="mb-8 pt-4">
+          <div className="flex items-center gap-4 mb-2">
+            <div className="w-8 h-[1px] bg-[#c9ab81]/50" />
+            <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl md:text-4xl text-white font-semibold">
+              {data.name}
+            </h2>
+            <div className="flex-1 h-[1px] bg-[#c9ab81]/20" />
+          </div>
+          <p className="text-white/40 text-sm uppercase tracking-[0.2em] ml-12">
+            {data.items.length} preparate
+          </p>
+        </div>
+
+        {/* Products List - Lazy rendered */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={categoryKey}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {data.items.map((item, index) => (
+              <MenuItemCard
+                key={`${categoryKey}-${index}`}
+                item={item}
+                index={index}
+                categoryKey={categoryKey}
+              />
+            ))}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
   );
-};
+});
+
+// Back to Categories Button
+const BackToGridButton = memo(({ onClick, visible }) => {
+  if (!visible) return null;
+  
+  return (
+    <motion.button
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.8 }}
+      onClick={onClick}
+      data-testid="back-to-grid-btn"
+      className="fixed bottom-8 right-8 z-50 flex items-center gap-2 px-5 py-3 bg-[#c9ab81] text-[#0a0a0a] rounded-full font-medium text-sm uppercase tracking-wider hover:bg-[#b0956e] transition-colors duration-300 shadow-lg shadow-black/30"
+    >
+      <ChevronUp size={18} />
+      <span className="hidden sm:inline">Categorii</span>
+    </motion.button>
+  );
+});
 
 export default function Meniu() {
-  const [showScrollButton, setShowScrollButton] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [showStickyNav, setShowStickyNav] = useState(false);
+  const gridRef = useRef(null);
 
-  const handleCategoryClick = (categoryKey) => {
-    const element = document.getElementById(categoryKey);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+  const handleCategoryClick = useCallback((categoryKey) => {
+    setSelectedCategory(categoryKey);
+    setShowStickyNav(true);
+  }, []);
+
+  const handleBackToGrid = useCallback(() => {
+    setSelectedCategory(null);
+    setShowStickyNav(false);
+    if (gridRef.current) {
+      gridRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  };
+  }, []);
 
-  // Show/hide scroll button based on scroll position
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollButton(window.scrollY > window.innerHeight * 1.5);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+  const handleStickyNavChange = useCallback((categoryKey) => {
+    setSelectedCategory(categoryKey);
   }, []);
 
   return (
-    <main data-testid="meniu-page" className="bg-[#0a0a0a]">
-      {/* Scroll Snap Container */}
-      <div className="snap-y snap-mandatory h-screen overflow-y-auto scroll-smooth" style={{ scrollSnapType: 'y mandatory' }}>
+    <main data-testid="meniu-page" className="min-h-screen bg-[#0a0a0a]">
+      {/* Sticky Navigation Bar */}
+      <AnimatePresence>
+        <StickyNavBar
+          activeCategory={selectedCategory}
+          onCategoryChange={handleStickyNavChange}
+          visible={showStickyNav}
+        />
+      </AnimatePresence>
+
+      {/* Hero Section */}
+      <section className="relative h-[40vh] sm:h-[45vh] overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage: `url(https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/olbquorw_Zama03.jpg.jpeg)`
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/50 to-transparent" />
         
-        {/* Hero Section - First Snap Point */}
-        <section className="snap-start h-screen relative overflow-hidden flex-shrink-0">
-          <div 
-            className="absolute inset-0 bg-cover bg-center"
-            style={{
-              backgroundImage: `url(https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/olbquorw_Zama03.jpg.jpeg)`
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/50 to-transparent" />
-          
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              className="text-center"
-            >
-              <span className="text-[#c9ab81] text-xs sm:text-sm uppercase tracking-[0.3em] mb-4 block">
-                Descoperă
-              </span>
-              <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white font-bold mb-4">
-                Meniul Nostru
-              </h1>
-              <div className="w-24 h-[2px] bg-[#c9ab81] mx-auto mb-8" />
-              
-              {/* Scroll indicator */}
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                className="text-white/50 text-xs uppercase tracking-widest"
-              >
-                Scroll pentru meniu
-              </motion.div>
-            </motion.div>
-          </div>
-        </section>
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-center"
+          >
+            <span className="text-[#c9ab81] text-xs sm:text-sm uppercase tracking-[0.3em] mb-4 block">
+              Descoperă
+            </span>
+            <h1 className="font-['Playfair_Display'] text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-white font-bold mb-4">
+              Meniul Nostru
+            </h1>
+            <div className="w-20 h-[2px] bg-[#c9ab81] mx-auto" />
+          </motion.div>
+        </div>
+      </section>
 
-        {/* Categories Section - Second Snap Point - Full Viewport 3x3 Grid */}
-        <section 
-          id="categories-section"
-          className="snap-start h-screen relative flex-shrink-0 bg-[#0a0a0a]"
-        >
-          {/* Header */}
-          <div className="absolute top-0 left-0 right-0 z-10 pt-4 sm:pt-6 pb-2 sm:pb-4 px-4 sm:px-6 bg-gradient-to-b from-[#0a0a0a] via-[#0a0a0a]/90 to-transparent">
-            <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl md:text-3xl text-white font-medium text-center">
-              Alege Categoria
-            </h2>
-            <p className="text-white/50 text-xs sm:text-sm text-center mt-1">
-              Click pentru a vedea preparatele
-            </p>
-          </div>
+      {/* Categories Grid - Only visible when no category selected */}
+      <AnimatePresence mode="wait">
+        {!selectedCategory && (
+          <motion.section
+            ref={gridRef}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3 }}
+            className="py-8 sm:py-12"
+          >
+            <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6">
+              <div className="text-center mb-6 sm:mb-8">
+                <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl md:text-3xl text-white font-medium mb-1">
+                  Alege Categoria
+                </h2>
+                <p className="text-white/50 text-xs sm:text-sm">
+                  Click pentru a vedea preparatele
+                </p>
+              </div>
 
-          {/* 3x3 Grid - fits in viewport */}
-          <div className="h-full pt-16 sm:pt-20 md:pt-24 pb-4 px-2 sm:px-4 md:px-6">
-            <div 
-              className="h-full grid grid-cols-3 grid-rows-3 gap-1.5 sm:gap-2 md:gap-3 lg:gap-4 max-w-6xl mx-auto"
-              style={{ 
-                height: 'calc(100vh - 5rem)',
-              }}
-            >
-              {categories.map((categoryKey) => (
-                <CategoryCard
-                  key={categoryKey}
-                  categoryKey={categoryKey}
-                  data={menuData[categoryKey]}
-                  onClick={() => handleCategoryClick(categoryKey)}
-                />
-              ))}
+              {/* 3x3 Grid */}
+              <div className="grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3 md:gap-4" style={{ height: 'calc(100vh - 20rem)', minHeight: '400px', maxHeight: '600px' }}>
+                {categories.map((categoryKey) => (
+                  <CategoryCard
+                    key={categoryKey}
+                    categoryKey={categoryKey}
+                    data={menuData[categoryKey]}
+                    onClick={() => handleCategoryClick(categoryKey)}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
-        {/* Menu Content - Scrollable after snap sections */}
-        <div className="snap-start min-h-screen bg-[#0a0a0a]">
-          {/* Divider */}
-          <div className="flex justify-center py-8 sm:py-12">
-            <div className="flex items-center gap-4">
-              <div className="w-16 sm:w-24 h-[1px] bg-[#c9ab81]/20" />
-              <div className="w-2 h-2 bg-[#c9ab81]/40 rotate-45" />
-              <div className="w-16 sm:w-24 h-[1px] bg-[#c9ab81]/20" />
-            </div>
-          </div>
+      {/* Products Section - Lazy loaded, only renders selected category */}
+      <AnimatePresence mode="wait">
+        {selectedCategory && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <ProductsSection
+              categoryKey={selectedCategory}
+              onBackToGrid={handleBackToGrid}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          {/* Menu Sections */}
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8">
-            {categories.map((categoryKey) => (
-              <MenuSection
-                key={categoryKey}
-                categoryKey={categoryKey}
-                data={menuData[categoryKey]}
-              />
-            ))}
-          </div>
-
-          {/* Bottom Decoration */}
-          <div className="py-12 sm:py-16 flex justify-center">
-            <div className="flex items-center gap-4">
-              <div className="w-12 sm:w-16 h-[1px] bg-[#c9ab81]/30" />
-              <img
-                src="https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png"
-                alt="Zama"
-                className="h-10 sm:h-12 opacity-30"
-              />
-              <div className="w-12 sm:w-16 h-[1px] bg-[#c9ab81]/30" />
-            </div>
+      {/* Footer */}
+      {selectedCategory && (
+        <div className="py-12 flex justify-center bg-[#0a0a0a]">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-[1px] bg-[#c9ab81]/30" />
+            <img
+              src="https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png"
+              alt="Zama"
+              loading="lazy"
+              className="h-10 opacity-30"
+            />
+            <div className="w-12 h-[1px] bg-[#c9ab81]/30" />
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Scroll to Top Button - Outside snap container */}
-      <ScrollToTopButton show={showScrollButton} />
+      {/* Back to Grid Button */}
+      <AnimatePresence>
+        <BackToGridButton onClick={handleBackToGrid} visible={showStickyNav} />
+      </AnimatePresence>
     </main>
   );
 }
