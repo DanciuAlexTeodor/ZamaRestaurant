@@ -38,24 +38,24 @@ export const Navbar = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="flex items-center justify-between h-24 md:h-28">
+        <div className="flex items-center justify-between h-20 md:h-24">
           {/* Logo */}
-          <Link to="/" data-testid="navbar-logo" className="flex-shrink-0 ml-4 md:ml-8">
+          <Link to="/" data-testid="navbar-logo" className="flex-shrink-0">
             <img
               src="https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png"
               alt="Zama Restaurant"
-              className="h-16 md:h-24 w-auto object-contain"
+              className="h-12 md:h-16 w-auto object-contain"
             />
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-12 lg:gap-16 mr-8 lg:mr-12">
+          <div className="hidden md:flex items-center gap-10 lg:gap-12">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
                 data-testid={`nav-link-${link.name.toLowerCase()}`}
-                className={`text-base lg:text-lg uppercase tracking-[0.2em] font-light relative group whitespace-nowrap ${
+                className={`text-sm uppercase tracking-[0.2em] font-light relative group whitespace-nowrap ${
                   location.pathname === link.path
                     ? 'text-[#c9ab81]'
                     : 'text-white hover:text-[#c9ab81]'
@@ -63,7 +63,7 @@ export const Navbar = () => {
               >
                 {link.name}
                 <span
-                  className={`absolute -bottom-2 left-0 h-[2px] bg-[#c9ab81] transition-all duration-300 ${
+                  className={`absolute -bottom-1 left-0 h-[1px] bg-[#c9ab81] transition-all duration-300 ${
                     location.pathname === link.path
                       ? 'w-full'
                       : 'w-0 group-hover:w-full'
