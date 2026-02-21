@@ -225,7 +225,7 @@ const CategoryCard = memo(({ categoryKey, data, onClick }) => {
   );
 });
 
-// Sticky Navigation Bar (appears after category selection)
+// Sticky Navigation Bar (appears after category selection) - positioned below main navbar
 const StickyNavBar = memo(({ activeCategory, onCategoryChange, visible }) => {
   const scrollContainerRef = useRef(null);
 
@@ -246,7 +246,7 @@ const StickyNavBar = memo(({ activeCategory, onCategoryChange, visible }) => {
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: -100, opacity: 0 }}
       transition={{ duration: 0.3 }}
-      className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#c9ab81]/20"
+      className="fixed top-20 md:top-24 left-0 right-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#c9ab81]/20"
     >
       <div className="max-w-7xl mx-auto px-4">
         <div 
@@ -329,7 +329,7 @@ const ProductsSection = memo(({ categoryKey, onBackToGrid }) => {
   }, [categoryKey]);
 
   return (
-    <div ref={productsRef} className="pt-20 pb-16 scroll-mt-16">
+    <div ref={productsRef} className="pt-32 md:pt-36 pb-16 scroll-mt-36">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Category Header */}
         <div className="mb-8 pt-4">
