@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef, useCallback, memo } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronUp } from 'lucide-react';
 
 // Category images
 const categoryImages = {
@@ -15,7 +14,7 @@ const categoryImages = {
   dichiseli: 'https://images.pexels.com/photos/3889842/pexels-photo-3889842.jpeg',
 };
 
-// Food item images mapped by category
+// Food item images
 const foodImages = {
   zamuri: [
     'https://images.pexels.com/photos/35687388/pexels-photo-35687388.jpeg',
@@ -62,7 +61,7 @@ const foodImages = {
   ],
 };
 
-// Menu data - loaded lazily
+// Menu data
 const menuData = {
   zamuri: {
     name: 'Zămuri',
@@ -196,13 +195,15 @@ const menuData = {
 
 const categories = Object.keys(menuData);
 
-// Memoized Category Card for Grid
-const CategoryCard = memo(({ categoryKey, data, onClick }) => {
+// Category Card for 3x3 Grid
+const CategoryCard = memo(({ categoryKey, data, onClick, isSelected }) => {
   return (
     <button
       onClick={onClick}
       data-testid={`category-card-${categoryKey}`}
-      className="group relative overflow-hidden rounded-lg sm:rounded-xl cursor-pointer w-full h-full"
+      className={`group relative overflow-hidden rounded-lg sm:rounded-xl cursor-pointer w-full h-full transition-all duration-300 ${
+        isSelected ? 'ring-2 ring-[#c9ab81] ring-offset-2 ring-offset-[#0a0a0a]' : ''
+      }`}
     >
       <div className="absolute inset-0">
         <img
@@ -212,12 +213,20 @@ const CategoryCard = memo(({ categoryKey, data, onClick }) => {
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20 transition-all duration-300 group-hover:from-black/90" />
+      <div className={`absolute inset-0 transition-all duration-300 ${
+        isSelected 
+          ? 'bg-gradient-to-t from-[#c9ab81]/80 via-black/50 to-black/30' 
+          : 'bg-gradient-to-t from-black/80 via-black/40 to-black/20 group-hover:from-black/90'
+      }`} />
       <div className="absolute inset-0 flex flex-col justify-end p-2 sm:p-3 md:p-4">
-        <h3 className="font-['Playfair_Display'] text-xs sm:text-sm md:text-base lg:text-lg text-white font-semibold leading-tight group-hover:text-[#c9ab81] transition-colors duration-300">
+        <h3 className={`font-['Playfair_Display'] text-xs sm:text-sm md:text-base lg:text-lg font-semibold leading-tight transition-colors duration-300 ${
+          isSelected ? 'text-[#0a0a0a]' : 'text-white group-hover:text-[#c9ab81]'
+        }`}>
           {data.name}
         </h3>
-        <p className="text-white/60 text-[10px] sm:text-xs hidden sm:block">
+        <p className={`text-[10px] sm:text-xs hidden sm:block ${
+          isSelected ? 'text-[#0a0a0a]/70' : 'text-white/60'
+        }`}>
           {data.items.length} preparate
         </p>
       </div>
@@ -225,56 +234,7 @@ const CategoryCard = memo(({ categoryKey, data, onClick }) => {
   );
 });
 
-// Sticky Navigation Bar (appears after category selection) - positioned below main navbar
-const StickyNavBar = memo(({ activeCategory, onCategoryChange, visible }) => {
-  const scrollContainerRef = useRef(null);
-
-  useEffect(() => {
-    if (scrollContainerRef.current && activeCategory) {
-      const activeButton = scrollContainerRef.current.querySelector(`[data-category="${activeCategory}"]`);
-      if (activeButton) {
-        activeButton.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
-    }
-  }, [activeCategory]);
-
-  if (!visible) return null;
-
-  return (
-    <motion.div
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      exit={{ y: -100, opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className="fixed top-20 md:top-24 left-0 right-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-[#c9ab81]/20"
-    >
-      <div className="max-w-7xl mx-auto px-4">
-        <div 
-          ref={scrollContainerRef}
-          className="flex items-center gap-1 sm:gap-2 overflow-x-auto py-3 scrollbar-hide"
-        >
-          {categories.map((key) => (
-            <button
-              key={key}
-              data-category={key}
-              onClick={() => onCategoryChange(key)}
-              data-testid={`sticky-nav-${key}`}
-              className={`flex-shrink-0 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 whitespace-nowrap ${
-                activeCategory === key
-                  ? 'bg-[#c9ab81] text-[#0a0a0a]'
-                  : 'bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/10'
-              }`}
-            >
-              {menuData[key].name}
-            </button>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-});
-
-// Memoized Menu Item Card with lazy loading
+// Menu Item Card
 const MenuItemCard = memo(({ item, index, categoryKey }) => {
   const images = foodImages[categoryKey] || foodImages.mancari;
   const imageUrl = images[index % images.length];
@@ -317,22 +277,22 @@ const MenuItemCard = memo(({ item, index, categoryKey }) => {
   );
 });
 
-// Products Section - Only renders selected category
-const ProductsSection = memo(({ categoryKey, onBackToGrid }) => {
+// Products Section
+const ProductsSection = memo(({ categoryKey }) => {
   const data = menuData[categoryKey];
-  const productsRef = useRef(null);
+  const sectionRef = useRef(null);
 
   useEffect(() => {
-    if (productsRef.current) {
-      productsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (sectionRef.current) {
+      sectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [categoryKey]);
 
   return (
-    <div ref={productsRef} className="pt-32 md:pt-36 pb-16 scroll-mt-36">
+    <div ref={sectionRef} className="pt-8 pb-16 scroll-mt-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Category Header */}
-        <div className="mb-8 pt-4">
+        <div className="mb-8">
           <div className="flex items-center gap-4 mb-2">
             <div className="w-8 h-[1px] bg-[#c9ab81]/50" />
             <h2 className="font-['Playfair_Display'] text-2xl sm:text-3xl md:text-4xl text-white font-semibold">
@@ -345,7 +305,7 @@ const ProductsSection = memo(({ categoryKey, onBackToGrid }) => {
           </p>
         </div>
 
-        {/* Products List - Lazy rendered */}
+        {/* Products List */}
         <AnimatePresence mode="wait">
           <motion.div
             key={categoryKey}
@@ -369,60 +329,17 @@ const ProductsSection = memo(({ categoryKey, onBackToGrid }) => {
   );
 });
 
-// Back to Categories Button
-const BackToGridButton = memo(({ onClick, visible }) => {
-  if (!visible) return null;
-  
-  return (
-    <motion.button
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.8 }}
-      onClick={onClick}
-      data-testid="back-to-grid-btn"
-      className="fixed bottom-8 right-8 z-50 flex items-center gap-2 px-5 py-3 bg-[#c9ab81] text-[#0a0a0a] rounded-full font-medium text-sm uppercase tracking-wider hover:bg-[#b0956e] transition-colors duration-300 shadow-lg shadow-black/30"
-    >
-      <ChevronUp size={18} />
-      <span className="hidden sm:inline">Categorii</span>
-    </motion.button>
-  );
-});
-
 export default function Meniu() {
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [showStickyNav, setShowStickyNav] = useState(false);
-  const gridRef = useRef(null);
 
-  const handleCategoryClick = useCallback((categoryKey) => {
+  const handleCategoryClick = (categoryKey) => {
     setSelectedCategory(categoryKey);
-    setShowStickyNav(true);
-  }, []);
-
-  const handleBackToGrid = useCallback(() => {
-    setSelectedCategory(null);
-    setShowStickyNav(false);
-    if (gridRef.current) {
-      gridRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, []);
-
-  const handleStickyNavChange = useCallback((categoryKey) => {
-    setSelectedCategory(categoryKey);
-  }, []);
+  };
 
   return (
     <main data-testid="meniu-page" className="min-h-screen bg-[#0a0a0a]">
-      {/* Sticky Navigation Bar */}
-      <AnimatePresence>
-        <StickyNavBar
-          activeCategory={selectedCategory}
-          onCategoryChange={handleStickyNavChange}
-          visible={showStickyNav}
-        />
-      </AnimatePresence>
-
       {/* Hero Section */}
-      <section className="relative h-[40vh] sm:h-[45vh] overflow-hidden">
+      <section className="relative h-[35vh] sm:h-[40vh] overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{
@@ -449,79 +366,71 @@ export default function Meniu() {
         </div>
       </section>
 
-      {/* Categories Grid - Only visible when no category selected */}
-      <AnimatePresence mode="wait">
-        {!selectedCategory && (
-          <motion.section
-            ref={gridRef}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="py-8 sm:py-12"
+      {/* Categories Grid - Always visible */}
+      <section className="py-8 sm:py-10">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6">
+          <div className="text-center mb-6">
+            <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl md:text-3xl text-white font-medium mb-1">
+              Alege Categoria
+            </h2>
+            <p className="text-white/50 text-xs sm:text-sm">
+              Click pentru a vedea preparatele
+            </p>
+          </div>
+
+          {/* 3x3 Grid */}
+          <div 
+            className="grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3 md:gap-4" 
+            style={{ height: 'min(calc(100vh - 22rem), 500px)', minHeight: '300px' }}
           >
-            <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6">
-              <div className="text-center mb-6 sm:mb-8">
-                <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl md:text-3xl text-white font-medium mb-1">
-                  Alege Categoria
-                </h2>
-                <p className="text-white/50 text-xs sm:text-sm">
-                  Click pentru a vedea preparatele
-                </p>
-              </div>
+            {categories.map((categoryKey) => (
+              <CategoryCard
+                key={categoryKey}
+                categoryKey={categoryKey}
+                data={menuData[categoryKey]}
+                onClick={() => handleCategoryClick(categoryKey)}
+                isSelected={selectedCategory === categoryKey}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
 
-              {/* 3x3 Grid */}
-              <div className="grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3 md:gap-4" style={{ height: 'calc(100vh - 20rem)', minHeight: '400px', maxHeight: '600px' }}>
-                {categories.map((categoryKey) => (
-                  <CategoryCard
-                    key={categoryKey}
-                    categoryKey={categoryKey}
-                    data={menuData[categoryKey]}
-                    onClick={() => handleCategoryClick(categoryKey)}
-                  />
-                ))}
-              </div>
-            </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
-
-      {/* Products Section - Lazy loaded, only renders selected category */}
+      {/* Products Section - Appears below grid when category is selected */}
       <AnimatePresence mode="wait">
         {selectedCategory && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.4 }}
           >
-            <ProductsSection
-              categoryKey={selectedCategory}
-              onBackToGrid={handleBackToGrid}
-            />
+            {/* Divider */}
+            <div className="flex justify-center py-6">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-[1px] bg-[#c9ab81]/30" />
+                <div className="w-2 h-2 bg-[#c9ab81]/50 rotate-45" />
+                <div className="w-16 h-[1px] bg-[#c9ab81]/30" />
+              </div>
+            </div>
+
+            <ProductsSection categoryKey={selectedCategory} />
+
+            {/* Footer */}
+            <div className="py-12 flex justify-center bg-[#0a0a0a]">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-[1px] bg-[#c9ab81]/30" />
+                <img
+                  src="https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png"
+                  alt="Zama"
+                  loading="lazy"
+                  className="h-10 opacity-30"
+                />
+                <div className="w-12 h-[1px] bg-[#c9ab81]/30" />
+              </div>
+            </div>
           </motion.div>
         )}
-      </AnimatePresence>
-
-      {/* Footer */}
-      {selectedCategory && (
-        <div className="py-12 flex justify-center bg-[#0a0a0a]">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-[1px] bg-[#c9ab81]/30" />
-            <img
-              src="https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png"
-              alt="Zama"
-              loading="lazy"
-              className="h-10 opacity-30"
-            />
-            <div className="w-12 h-[1px] bg-[#c9ab81]/30" />
-          </div>
-        </div>
-      )}
-
-      {/* Back to Grid Button */}
-      <AnimatePresence>
-        <BackToGridButton onClick={handleBackToGrid} visible={showStickyNav} />
       </AnimatePresence>
     </main>
   );
