@@ -196,20 +196,13 @@ const menuData = {
 
 const categories = Object.keys(menuData);
 
-// Category Card Component
-const CategoryCard = ({ categoryKey, data, onClick, index }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
-
+// Category Card Component - Compact for 3x3 grid
+const CategoryCard = ({ categoryKey, data, onClick }) => {
   return (
-    <motion.button
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+    <button
       onClick={onClick}
       data-testid={`category-card-${categoryKey}`}
-      className="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer"
+      className="group relative overflow-hidden rounded-lg sm:rounded-xl cursor-pointer w-full h-full"
     >
       {/* Background Image */}
       <div className="absolute inset-0">
@@ -221,25 +214,18 @@ const CategoryCard = ({ categoryKey, data, onClick, index }) => {
       </div>
       
       {/* Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent transition-all duration-300 group-hover:from-black/90" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20 transition-all duration-300 group-hover:from-black/90" />
       
       {/* Content */}
-      <div className="absolute inset-0 flex flex-col justify-end p-6">
-        <h3 className="font-['Playfair_Display'] text-xl md:text-2xl text-white font-semibold mb-1 group-hover:text-[#c9ab81] transition-colors duration-300">
+      <div className="absolute inset-0 flex flex-col justify-end p-2 sm:p-3 md:p-4">
+        <h3 className="font-['Playfair_Display'] text-xs sm:text-sm md:text-base lg:text-lg text-white font-semibold leading-tight group-hover:text-[#c9ab81] transition-colors duration-300">
           {data.name}
         </h3>
-        <p className="text-white/60 text-sm">
+        <p className="text-white/60 text-[10px] sm:text-xs hidden sm:block">
           {data.items.length} preparate
         </p>
-        
-        {/* Hover Arrow */}
-        <div className="absolute bottom-6 right-6 w-10 h-10 rounded-full border border-[#c9ab81]/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-          <svg className="w-4 h-4 text-[#c9ab81]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
-        </div>
       </div>
-    </motion.button>
+    </button>
   );
 };
 
@@ -302,7 +288,7 @@ const MenuSection = ({ categoryKey, data }) => {
       ref={ref}
       id={categoryKey}
       data-testid={`section-${categoryKey}`}
-      className="py-16 md:py-20"
+      className="py-16 md:py-20 scroll-mt-24"
     >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -338,11 +324,11 @@ const MenuSection = ({ categoryKey, data }) => {
 
 // Scroll to Top Button
 const ScrollToTopButton = ({ show }) => {
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+  const scrollToCategories = () => {
+    const categoriesSection = document.getElementById('categories-section');
+    if (categoriesSection) {
+      categoriesSection.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
@@ -353,7 +339,7 @@ const ScrollToTopButton = ({ show }) => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.8, y: 20 }}
           transition={{ duration: 0.3 }}
-          onClick={scrollToTop}
+          onClick={scrollToCategories}
           data-testid="scroll-to-top-btn"
           className="fixed bottom-8 right-8 z-50 flex items-center gap-2 px-5 py-3 bg-[#c9ab81] text-[#0a0a0a] rounded-full font-medium text-sm uppercase tracking-wider hover:bg-[#b0956e] transition-colors duration-300 shadow-lg shadow-black/30"
         >
@@ -371,19 +357,14 @@ export default function Meniu() {
   const handleCategoryClick = (categoryKey) => {
     const element = document.getElementById(categoryKey);
     if (element) {
-      const offset = 100;
-      const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-      window.scrollTo({
-        top: elementPosition - offset,
-        behavior: 'smooth'
-      });
+      element.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   // Show/hide scroll button based on scroll position
   useEffect(() => {
     const handleScroll = () => {
-      setShowScrollButton(window.scrollY > 600);
+      setShowScrollButton(window.scrollY > window.innerHeight * 1.5);
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -391,96 +372,120 @@ export default function Meniu() {
   }, []);
 
   return (
-    <main data-testid="meniu-page" className="min-h-screen bg-[#0a0a0a]">
-      {/* Hero Section */}
-      <div className="relative h-[35vh] md:h-[40vh] overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/olbquorw_Zama03.jpg.jpeg)`
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent" />
+    <main data-testid="meniu-page" className="bg-[#0a0a0a]">
+      {/* Scroll Snap Container */}
+      <div className="snap-y snap-mandatory h-screen overflow-y-auto scroll-smooth" style={{ scrollSnapType: 'y mandatory' }}>
         
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center"
-          >
-            <span className="text-[#c9ab81] text-sm uppercase tracking-[0.3em] mb-4 block">
-              Descoperă
-            </span>
-            <h1 className="font-['Playfair_Display'] text-4xl md:text-5xl lg:text-6xl text-white font-bold mb-4">
-              Meniul Nostru
-            </h1>
-            <div className="w-24 h-[2px] bg-[#c9ab81] mx-auto" />
-          </motion.div>
-        </div>
-      </div>
+        {/* Hero Section - First Snap Point */}
+        <section className="snap-start h-screen relative overflow-hidden flex-shrink-0">
+          <div 
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: `url(https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/olbquorw_Zama03.jpg.jpeg)`
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/50 to-transparent" />
+          
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+              className="text-center"
+            >
+              <span className="text-[#c9ab81] text-xs sm:text-sm uppercase tracking-[0.3em] mb-4 block">
+                Descoperă
+              </span>
+              <h1 className="font-['Playfair_Display'] text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white font-bold mb-4">
+                Meniul Nostru
+              </h1>
+              <div className="w-24 h-[2px] bg-[#c9ab81] mx-auto mb-8" />
+              
+              {/* Scroll indicator */}
+              <motion.div
+                animate={{ y: [0, 10, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                className="text-white/50 text-xs uppercase tracking-widest"
+              >
+                Scroll pentru meniu
+              </motion.div>
+            </motion.div>
+          </div>
+        </section>
 
-      {/* Categories Grid */}
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+        {/* Categories Section - Second Snap Point - Full Viewport 3x3 Grid */}
+        <section 
+          id="categories-section"
+          className="snap-start h-screen relative flex-shrink-0 bg-[#0a0a0a]"
         >
-          <h2 className="font-['Playfair_Display'] text-2xl md:text-3xl text-white font-medium mb-2">
-            Alege Categoria
-          </h2>
-          <p className="text-white/50 text-sm">Click pe categorie pentru a vedea preparatele</p>
-        </motion.div>
+          {/* Header */}
+          <div className="absolute top-0 left-0 right-0 z-10 pt-4 sm:pt-6 pb-2 sm:pb-4 px-4 sm:px-6 bg-gradient-to-b from-[#0a0a0a] via-[#0a0a0a]/90 to-transparent">
+            <h2 className="font-['Playfair_Display'] text-xl sm:text-2xl md:text-3xl text-white font-medium text-center">
+              Alege Categoria
+            </h2>
+            <p className="text-white/50 text-xs sm:text-sm text-center mt-1">
+              Click pentru a vedea preparatele
+            </p>
+          </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-          {categories.map((categoryKey, index) => (
-            <CategoryCard
-              key={categoryKey}
-              categoryKey={categoryKey}
-              data={menuData[categoryKey]}
-              onClick={() => handleCategoryClick(categoryKey)}
-              index={index}
-            />
-          ))}
+          {/* 3x3 Grid - fits in viewport */}
+          <div className="h-full pt-16 sm:pt-20 md:pt-24 pb-4 px-2 sm:px-4 md:px-6">
+            <div 
+              className="h-full grid grid-cols-3 grid-rows-3 gap-1.5 sm:gap-2 md:gap-3 lg:gap-4 max-w-6xl mx-auto"
+              style={{ 
+                height: 'calc(100vh - 5rem)',
+              }}
+            >
+              {categories.map((categoryKey) => (
+                <CategoryCard
+                  key={categoryKey}
+                  categoryKey={categoryKey}
+                  data={menuData[categoryKey]}
+                  onClick={() => handleCategoryClick(categoryKey)}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Menu Content - Scrollable after snap sections */}
+        <div className="snap-start min-h-screen bg-[#0a0a0a]">
+          {/* Divider */}
+          <div className="flex justify-center py-8 sm:py-12">
+            <div className="flex items-center gap-4">
+              <div className="w-16 sm:w-24 h-[1px] bg-[#c9ab81]/20" />
+              <div className="w-2 h-2 bg-[#c9ab81]/40 rotate-45" />
+              <div className="w-16 sm:w-24 h-[1px] bg-[#c9ab81]/20" />
+            </div>
+          </div>
+
+          {/* Menu Sections */}
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-8">
+            {categories.map((categoryKey) => (
+              <MenuSection
+                key={categoryKey}
+                categoryKey={categoryKey}
+                data={menuData[categoryKey]}
+              />
+            ))}
+          </div>
+
+          {/* Bottom Decoration */}
+          <div className="py-12 sm:py-16 flex justify-center">
+            <div className="flex items-center gap-4">
+              <div className="w-12 sm:w-16 h-[1px] bg-[#c9ab81]/30" />
+              <img
+                src="https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png"
+                alt="Zama"
+                className="h-10 sm:h-12 opacity-30"
+              />
+              <div className="w-12 sm:w-16 h-[1px] bg-[#c9ab81]/30" />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Divider */}
-      <div className="flex justify-center py-8">
-        <div className="flex items-center gap-4">
-          <div className="w-24 h-[1px] bg-[#c9ab81]/20" />
-          <div className="w-2 h-2 bg-[#c9ab81]/40 rotate-45" />
-          <div className="w-24 h-[1px] bg-[#c9ab81]/20" />
-        </div>
-      </div>
-
-      {/* Menu Sections */}
-      <div className="max-w-5xl mx-auto px-6 md:px-8">
-        {categories.map((categoryKey) => (
-          <MenuSection
-            key={categoryKey}
-            categoryKey={categoryKey}
-            data={menuData[categoryKey]}
-          />
-        ))}
-      </div>
-
-      {/* Bottom Decoration */}
-      <div className="py-16 flex justify-center">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-[1px] bg-[#c9ab81]/30" />
-          <img
-            src="https://customer-assets.emergentagent.com/job_094896eb-7cc3-4550-9456-926a1b2c3fc6/artifacts/2rsytl8w_Logo-Zama-footer.png"
-            alt="Zama"
-            className="h-12 opacity-30"
-          />
-          <div className="w-16 h-[1px] bg-[#c9ab81]/30" />
-        </div>
-      </div>
-
-      {/* Scroll to Top Button */}
+      {/* Scroll to Top Button - Outside snap container */}
       <ScrollToTopButton show={showScrollButton} />
     </main>
   );
